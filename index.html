@@ -53,6 +53,16 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btns button{flex:1 1 130px}
 .how{color:var(--dim);font-size:14px}.how b{color:var(--ink)}
 
+select,input[type=text],input[type=number]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#232326;border:1px solid #333;border-radius:10px;min-height:44px;padding:0 12px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{flex:0 1 auto;font-size:14px;min-height:40px}
+#editor{position:fixed;inset:0;z-index:10;background:#0d0d0f;overflow:auto;display:none;padding:calc(16px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+#editor.on{display:block}.edin{max-width:420px;margin:0 auto}
+.edfig{position:relative;width:min(100%,340px);aspect-ratio:1;margin:12px auto;border-radius:16px;overflow:hidden;background:#000}
+#edc{width:100%;height:100%;display:block;touch-action:none}
+#edEmpty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none;text-align:center;padding:30px}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--silver);color:#111;font-weight:600;cursor:pointer}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.ef{display:block;margin-top:12px;font-weight:600;font-size:15px}
 @media(prefers-reduced-motion:reduce){#sheet,#toast{transition:none}}
 </style>
 </head>
@@ -73,9 +83,14 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
     <div class="seg" id="mode"><button data-v="coin">Coin</button><button data-v="card">Card</button><button data-v="maze">Maze</button></div></div>
 
   <div data-m="coin">
-    <div class="row"><label for="size">Coin size <output id="sizeO"></output></label>
-      <input id="size" type="range" min="120" max="360" step="1">
-      <small>Hold your real coin on the glass and match it.</small></div>
+    <div class="row"><span class="lbl">Coin <span class="val" id="coinO"></span></span>
+      <select id="country" aria-label="Country"></select>
+      <div class="chips" id="coins"></div>
+      <div class="btns"><button id="addCoin">Add coin from photo</button><button id="editCoin">Edit</button><button id="delCoin">Delete</button></div>
+      <small>Photograph the real coin you'll produce so they match. Double-tap the coin during the show to flip it over.</small></div>
+    <div class="row"><label for="pxmm">Screen calibration <output id="pxmmO"></output></label>
+      <input id="pxmm" type="range" min="3.5" max="9.5" step="0.01">
+      <small>Do this once per phone: hold the selected coin on the glass and match its size. Every other coin then appears at its true size.</small></div>
   </div>
 
   <div data-m="card">
@@ -96,7 +111,8 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
     <div class="row"><span class="lbl">Forced value <span class="val" id="forceO"></span></span>
       <div class="grid" id="force"></div></div>
     <div class="row"><span class="lbl">Holes</span>
-      <div class="seg" id="holes"><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
+      <div class="seg" id="holes"><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="13">13</button></div>
+      <small>13 uses every card value: ten around the edge, three in the middle.</small></div>
     <div class="row"><span class="lbl">Steering</span>
       <div class="seg" id="assist"><button data-v="0">None</button><button data-v="0.1">Gentle</button><button data-v="0.22">Firm</button></div>
       <small>After a few seconds the marble is quietly guided toward the forced hole. The other holes always spit it out.</small></div>
@@ -124,6 +140,21 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
   <button id="close" style="width:100%;color:#111;background:var(--silver)">Done</button>
 </div>
 <div id="toast"></div>
+<div id="editor" role="dialog" aria-label="Add a coin"><div class="edin">
+  <h2 id="edTitle" style="font:600 22px Cinzel,serif;color:var(--silver);margin:0 0 8px">Add a coin</h2>
+  <div class="seg" id="edSide"><button data-v="front">Heads</button><button data-v="back">Tails (optional)</button></div>
+  <div class="edfig"><canvas id="edc"></canvas><div id="edEmpty">Choose a photo of this side of the coin. Shoot it straight down on a dark surface.</div></div>
+  <label class="filebtn">Choose photo<input type="file" id="edFile" accept="image/*"></label>
+  <label class="ef" for="edZoom">Zoom</label><input id="edZoom" type="range" min="0.3" max="5" step="0.01">
+  <label class="ef" for="edRot">Rotate</label><input id="edRot" type="range" min="-180" max="180" step="1">
+  <p class="how" style="margin:4px 0 0">Drag the photo to centre the coin, then zoom (or pinch) until its edge sits exactly on the ring.</p>
+  <label class="ef" for="edPreset">Size and shape from a known coin</label><select id="edPreset"></select>
+  <label class="ef" for="edName">Name</label><input id="edName" type="text" maxlength="40" placeholder="My half dollar">
+  <label class="ef" for="edMm">Diameter (mm)</label><input id="edMm" type="number" step="0.01" min="10" max="80" inputmode="decimal">
+  <span class="ef">Shape</span><div class="seg" id="edShape"><button data-v="round">Round</button><button data-v="reu7">7 curved</button><button data-v="p11">11 sides</button><button data-v="p12">12 sides</button></div>
+  <span class="ef">Hole</span><div class="seg" id="edHole"><button data-v="">None</button><button data-v="round">Round</button><button data-v="square">Square</button></div>
+  <div class="btns"><button id="edCancel">Cancel</button><button id="edSave" style="color:#111;background:var(--silver)">Save coin</button></div>
+</div></div>
 
 <script>
 {
@@ -136,7 +167,7 @@ const store={get(k,d){try{const v=localStorage.getItem('cip_'+k);return v==null?
   set(k,v){try{localStorage.setItem('cip_'+k,JSON.stringify(v))}catch(e){}}};
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],NUMS=['1','2','3','4','5','6','7','8','9'];
 const SUITS=[['S','♠'],['H','♥'],['D','♦'],['C','♣']];
-const D={mode:'coin',size:Math.round(Math.min(240,Math.min(innerWidth,innerHeight)*.62)),cw:Math.round(Math.min(220,innerWidth*.5)),
+const D={mode:'coin',pxmm:store.get('size',Math.round(Math.min(240,Math.min(innerWidth,innerHeight)*.62)))/38.1,coin:'ike',cw:Math.round(Math.min(220,innerWidth*.5)),
   rank:'A',suit:'S',fd:1,lab:'cards',force:'7',holes:5,assist:0.1,glow:1,sens:1,grip:0.07,bg:'black',sound:true,vib:true,lb:0,lg:0};
 const S={};for(const k in D)S[k]=store.get(k,D[k]);
 const save=()=>{for(const k in S)store.set(k,S[k])};
@@ -210,12 +241,12 @@ function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.classList.add('on
 const ballR=()=>Math.max(13,Math.min(24,Math.min(W,H)*.042));
 const cardH=()=>S.cw*1.4;
 function ext(){
-  if(S.mode==='coin')return[S.size/2,S.size/2];
+  if(S.mode==='coin'){const R=coinR();return[R,R]}
   if(S.mode==='maze'){const r=ballR();return[r,r]}
   const w=S.cw,h=cardH(),c=Math.abs(Math.cos(b.a)),s=Math.abs(Math.sin(b.a));return[(w*c+h*s)/2,(w*s+h*c)/2]}
 function bounds(){return S.mode==='maze'&&board?board.in:{l:0,t:0,r:W,b:H}}
 function hit(x,y){const dx=x-b.x,dy=y-b.y;
-  if(S.mode==='coin')return dx*dx+dy*dy<(S.size*.58)**2;
+  if(S.mode==='coin')return dx*dx+dy*dy<(coinR()*1.16)**2;
   if(S.mode==='maze')return dx*dx+dy*dy<(ballR()*2.4)**2;
   const c=Math.cos(-b.a),s=Math.sin(-b.a),lx=dx*c-dy*s,ly=dx*s+dy*c;return Math.abs(lx)<S.cw*.55&&Math.abs(ly)<cardH()*.55}
 
@@ -254,20 +285,22 @@ function cardBack(){if(backCv)return backCv;const w=500,h=700,o=document.createE
 
 /* ================= maze board ================= */
 function buildBoard(){
-  const F=Math.max(16,Math.min(W,H)*.045),r=ballR(),hr=r*1.45;
+  const big=+S.holes===13,F=Math.max(16,Math.min(W,H)*.045),r=ballR(),hr=r*(big?1.3:1.45);
   const inn={l:inset.l+F,t:inset.t+F,r:W-inset.r-F,b:H-inset.b-F};const iw=inn.r-inn.l,ih=inn.b-inn.t;
   const cols=3,rows=4,cw=iw/cols,ch=ih/rows,cells=[];for(let i=0;i<cols*rows;i++)cells.push(i);
   cells.sort(()=>Math.random()-.5);const n=Math.min(+S.holes,cells.length);
   const pool=(S.lab==='cards'?RANKS:NUMS).filter(v=>v!==S.force).sort(()=>Math.random()-.5);
   const force=(S.lab==='cards'?RANKS:NUMS).includes(S.force)?S.force:(S.lab==='cards'?'7':'7');
-  const ti=Math.floor(Math.random()*n),fs=Math.round(hr*1.15),holes=[];
+  const ti=Math.floor(Math.random()*n),fs=Math.round(hr*(big?1.05:1.15)),holes=[];
   for(let k=0;k<n;k++){const i=cells[k],cx=i%cols,cy=(i/cols)|0;
     const x=inn.l+cw*(cx+.5)+(Math.random()-.5)*cw*.25,y=inn.t+ch*(cy+.5)+(Math.random()-.5)*ch*.2;
     const ly=y-hr-fs*.55<inn.t+fs?y+hr+fs*.95:y-hr-fs*.35;
     holes.push({x,y,r:hr,t:k===ti,label:k===ti?force:pool.pop(),lx:x,ly})}
+  if(big){const pts=place13(inn,r,hr,fs);if(pts){holes.length=0;const L=RANKS.filter(v=>v!==force).sort(()=>Math.random()-.5),t=Math.floor(Math.random()*13);
+    pts.forEach(([x,y,lx,ly],k)=>holes.push({x,y,r:hr,t:k===t,label:k===t?force:L.pop(),lx,ly}))}}
   const T=r*.6,bars=[],clear=(x,y,w,h,m)=>holes.every(hh=>{const nx=Math.max(x,Math.min(hh.x,x+w)),ny=Math.max(y,Math.min(hh.y,y+h));
       return Math.hypot(nx-hh.x,ny-hh.y)>hh.r+m&&!(hh.lx>x-fs&&hh.lx<x+w+fs&&hh.ly>y-fs&&hh.ly<y+h+fs*.4)});
-  for(let a=0;a<80&&bars.length<6;a++){let x,y,w,h;
+  for(let a=0;a<80&&bars.length<(big?0:6);a++){let x,y,w,h;
     if(Math.random()<.6){w=cw*(.55+Math.random()*.45);h=T;y=inn.t+ch*(1+((Math.random()*3)|0))-T/2;x=inn.l+Math.random()*(iw-w)}
     else{h=ch*(.55+Math.random()*.4);w=T;x=inn.l+cw*(1+((Math.random()*2)|0))-T/2;y=inn.t+Math.random()*(ih-h)}
     if(!clear(x,y,w,h,r*2.3))continue;
@@ -296,6 +329,23 @@ function buildBoard(){
   board={in:inn,holes,bars,img:o,fs};
 }
 
+function place13(inn,r,hr,fs){
+  const iw=inn.r-inn.l,ih=inn.b-inn.t,cx=(inn.l+inn.r)/2,cy=(inn.t+inn.b)/2,m=hr+10;
+  const L=inn.l+m,R=inn.r-m,T=inn.t+m,B=inn.b-m,w=R-L,h=B-T,per=2*(w+h),need=hr*2+r*2.8;
+  const lab=(x,y)=>{const dx=cx-x,dy=cy-y,d=Math.hypot(dx,dy)||1,o=hr+fs*.75;return[x+dx/d*o,y+dy/d*o+fs*.36]};
+  for(let tr=0;tr<80;tr++){const pts=[],off=Math.random()*per;
+    for(let i=0;i<10;i++){let d=((off+per*(i+(Math.random()-.5)*.4)/10)%per+per)%per,x,y;
+      if(d<w){x=L+d;y=T}else if((d-=w)<h){x=R;y=T+d}else if((d-=h)<w){x=R-d;y=B}else{d-=w;x=L;y=B-d}
+      const k=Math.random()*.1;pts.push([x+(cx-x)*k,y+(cy-y)*k])}
+    const rad=Math.min(iw,ih)*.21,rot=Math.random()*Math.PI*2;
+    for(let i=0;i<3;i++){const a=rot+i*2*Math.PI/3+(Math.random()-.5)*.6,rr=rad*(.8+Math.random()*.4);pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*1.35])}
+    const all=pts.map(([x,y])=>[x,y,...lab(x,y)]);let ok=true;
+    for(let i=0;i<13&&ok;i++)for(let j=0;j<13;j++){if(i===j)continue;const A=all[i],Bq=all[j];
+      if(j>i&&Math.hypot(A[0]-Bq[0],A[1]-Bq[1])<need){ok=false;break}
+      if(Math.hypot(A[2]-Bq[0],A[3]-fs*.36-Bq[1])<hr+fs*.8){ok=false;break}}
+    if(ok)return all}
+  return null}
+
 /* ================= spawn / vanish ================= */
 function show(x,y){
   if(S.mode==='maze'&&!board)buildBoard();
@@ -312,7 +362,7 @@ cv.addEventListener('pointerdown',e=>{
   if(!b.on){show(e.clientX,e.clientY);startDrag(e,0,0);return}
   if(b.sunk)return;
   if(hit(e.clientX,e.clientY)){const n=performance.now();
-    if(S.mode==='card'&&n-lastTap<330){b.flipT=b.flipT?0:1;fwip();lastTap=0}else lastTap=n;
+    if(S.mode!=='maze'&&n-lastTap<330){b.flipT=b.flipT?0:1;if(S.mode==='card')fwip();else{clink(380);setTimeout(()=>clink(200),140)}lastTap=0}else lastTap=n;
     startDrag(e,e.clientX-b.x,e.clientY-b.y)}
   else if(!sensor)pull={x:e.clientX,y:e.clientY};
 });
@@ -332,7 +382,7 @@ function physics(dt,tx,ty){
   const G=2600*S.sens,maze=S.mode==='maze',r=ballR();
   const grip=maze?S.grip*.25:S.grip;let ax=G*tx*(maze?.72:1),ay=G*ty*(maze?.72:1);
   if(maze&&board){
-    const tg=board.holes.find(h=>h.t),el=tNow-b.t0,ramp=Math.max(0,Math.min(1,(el-6)/8))*S.assist;
+    const tg=board.holes.find(h=>h.t),el=tNow-b.t0,bg13=board.holes.length>=13,ramp=Math.max(0,Math.min(1,(el-(bg13?3:6))/(bg13?6:8)))*S.assist*(bg13?1.5:1);
     if(ramp>0&&tg){const dx=tg.x-b.x,dy=tg.y-b.y,d=Math.hypot(dx,dy)||1;ax+=G*ramp*dx/d;ay+=G*ramp*dy/d}
     for(const h of board.holes){const dx=b.x-h.x,dy=b.y-h.y,d=Math.hypot(dx,dy)||.01;
       if(h.t){if(d<h.r*.6){sink(h);return}if(d<h.r){ax-=dx/d*G*.6;ay-=dy/d*G*.6}}
@@ -373,20 +423,23 @@ function background(){
     if(S.bg==='felt'){const id=c.getImageData(0,0,o.width,o.height),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*26;d[i]+=n;d[i+1]+=n;d[i+2]+=n}c.putImageData(id,0,0)}
     bgCache={k:S.bg,img:o}}
   ctx.drawImage(bgCache.img,0,0,W,H)}
-function drawCoin(tx,ty){const R=S.size/2,sc=1+b.pop*.12+(b.drag?.015:0),lift=b.pop*10+(b.drag?3:0);
-  ctx.save();ctx.translate(b.x,b.y);ctx.scale(sc,sc);
+function drawCoin(tx,ty,dt){const cn=curCoin(),R=coinR(),pad=cn.pad||.9;b.flip+=(b.flipT-b.flip)*Math.min(1,dt*9);
+  const fx=Math.max(.02,Math.abs(Math.cos(b.flip*Math.PI))),im=sideImg(cn,b.flip>.5?'back':'front');
+  const sc=1+b.pop*.12+(b.drag?.015:0),lift=b.pop*10+(b.drag?3:0),p=coinPath(cn,R);
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.scale(sc*fx,sc);
   ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=(14+lift)*DPR;ctx.shadowOffsetX=(-tx*6+2)*DPR;ctx.shadowOffsetY=(-ty*6+5+lift)*DPR;
-  ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle='#777';ctx.fill();ctx.shadowColor='transparent';
-  ctx.save();ctx.clip();ctx.rotate(b.a);if(coinImg.complete)ctx.drawImage(coinImg,-R,-R,R*2,R*2);ctx.restore();
-  ctx.save();ctx.clip();ctx.globalCompositeOperation='screen';
+  ctx.fillStyle='#777';ctx.fill(p,'evenodd');ctx.shadowColor='transparent';
+  ctx.save();ctx.clip(p,'evenodd');
+  if(!(im instanceof HTMLImageElement)||(im.complete&&im.naturalWidth)){const z=R/pad;ctx.drawImage(im,-z,-z,z*2,z*2)}
+  ctx.rotate(-b.a);ctx.globalCompositeOperation='screen';
   const g=ctx.createRadialGradient(-tx*R*1.2,-R*.4-ty*R*1.2,0,-tx*R*1.2,-R*.4-ty*R*1.2,R*1.2);g.addColorStop(0,'rgba(255,255,255,.4)');g.addColorStop(.4,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=g;ctx.fillRect(-R,-R,R*2,R*2);ctx.restore();
-  ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(0,0,R-.8,0,Math.PI*2);ctx.stroke();
-  ctx.lineWidth=2;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(0,0,R*.93,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  ctx.fillStyle=g;ctx.fillRect(-R*1.5,-R*1.5,R*3,R*3);ctx.restore();
+  ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.18)';ctx.stroke(p);ctx.restore()}
 function drawCard(tx,ty,dt){b.flip+=(b.flipT-b.flip)*Math.min(1,dt*9);
   const w=S.cw,h=cardH(),sc=1+b.pop*.1+(b.drag?.015:0),lift=b.pop*12+(b.drag?3:0),fx=Math.max(.02,Math.abs(Math.cos(b.flip*Math.PI)));
   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.scale(sc*fx,sc);
-  ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=(12+lift)*DPR;ctx.shadowOffsetX=(-tx*6+2)*DPR;ctx.shadowOffsetY=(-ty*6+5+lift)*DPR;
+  ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=12+lift;
+  const c=Math.cos(-b.a),s=Math.sin(-b.a),ox=-tx*6+2,oy=-ty*6+5+lift;ctx.shadowOffsetX=(ox*c-oy*s)*DPR;ctx.shadowOffsetY=(ox*s+oy*c)*DPR;
   ctx.drawImage(b.flip>.5?cardBack():cardFace(S.rank,S.suit),-w/2,-h/2,w,h);ctx.shadowColor='transparent';
   const g=ctx.createLinearGradient(-w/2+tx*w,-h/2+ty*h,w/2,h/2);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(.5,'rgba(255,255,255,0)');
   rr(ctx,-w/2,-h/2,w,h,w*.068);ctx.fillStyle=g;ctx.fill();ctx.restore()}
@@ -411,8 +464,146 @@ function step(now){
   if(b.on&&!b.drag&&!b.sunk)physics(dt,tx,ty);
   if(rollG)rollG.gain.setTargetAtTime(S.sound&&b.on&&!b.drag&&!b.sunk?Math.min(S.mode==='maze'?.22:.05,Math.hypot(b.vx,b.vy)/(S.mode==='maze'?4000:12000)):0,ac.currentTime,.05);
   ctx.setTransform(DPR,0,0,DPR,0,0);background();
-  if(b.on){b.pop=Math.max(0,b.pop-dt*5);if(S.mode==='coin')drawCoin(tx,ty);else if(S.mode==='card')drawCard(tx,ty,dt);else{glow();drawBall(tx,ty,dt)}}
+  if(b.on){b.pop=Math.max(0,b.pop-dt*5);if(S.mode==='coin')drawCoin(tx,ty,dt);else if(S.mode==='card')drawCard(tx,ty,dt);else{glow();drawBall(tx,ty,dt)}}
   requestAnimationFrame(step)}
+
+/* ================= coin library ================= */
+// [id, country, name, mm, metal, label, shape, holeType, holeMm]
+// metal: s silver, c copper, g gold, gs gold ring/silver centre, sg silver ring/gold centre
+const PRESETS=[
+ ['us1','United States','Penny',19.05,'c','1¢'],['us5','United States','Nickel',21.21,'s','5¢'],['us10','United States','Dime',17.91,'s','10¢'],
+ ['us25','United States','Quarter',24.26,'s','25¢'],['us50','United States','Half dollar',30.61,'s','50¢'],['usg','United States','Golden dollar',26.49,'g','$1'],
+ ['usm','United States','Morgan / Peace dollar',38.1,'s','$1'],
+ ['uk1','United Kingdom','1p',20.3,'c','1p'],['uk2','United Kingdom','2p',25.9,'c','2p'],['uk5','United Kingdom','5p',18,'s','5p'],
+ ['uk10','United Kingdom','10p',24.5,'s','10p'],['uk20','United Kingdom','20p',21.4,'s','20p','reu7'],['uk50','United Kingdom','50p',27.3,'s','50p','reu7'],
+ ['uk100','United Kingdom','£1',23.43,'gs','£1','p12'],['uk200','United Kingdom','£2',28.4,'gs','£2'],
+ ['eu1','Euro','1 cent',16.25,'c','1c'],['eu2','Euro','2 cent',18.75,'c','2c'],['eu5','Euro','5 cent',21.25,'c','5c'],['eu10','Euro','10 cent',19.75,'g','10c'],
+ ['eu20','Euro','20 cent',22.25,'g','20c'],['eu50','Euro','50 cent',24.25,'g','50c'],['eu100','Euro','€1',23.25,'sg','€1'],['eu200','Euro','€2',25.75,'gs','€2'],
+ ['ca25','Canada','Quarter',23.88,'s','25¢'],['ca100','Canada','Loonie',26.5,'g','$1','p11'],['ca200','Canada','Toonie',28,'sg','$2'],
+ ['mx1','Mexico','1 peso',21,'sg','$1'],['mx5','Mexico','5 pesos',25.5,'sg','$5'],['mx10','Mexico','10 pesos',28,'gs','$10'],
+ ['jp1','Japan','¥1',20,'s','1'],['jp5','Japan','¥5',22,'g','5','round','round',5],['jp10','Japan','¥10',23.5,'c','10'],
+ ['jp50','Japan','¥50',21,'s','50','round','round',4],['jp100','Japan','¥100',22.6,'s','100'],['jp500','Japan','¥500',26.5,'g','500'],
+ ['au20','Australia','20c',28.65,'s','20c'],['au50','Australia','50c',31.65,'s','50c','p12'],['au1','Australia','$1',25,'g','$1'],['au2','Australia','$2',20.5,'g','$2'],
+ ['cn1','China','¥1',25,'s','¥1'],['cncash','China','Chinese cash coin',25,'g','','round','square',7]];
+const ARC={'United States':'UNITED STATES','United Kingdom':'UNITED KINGDOM','Euro':'EURO','Canada':'CANADA','Mexico':'MÉXICO','Japan':'JAPAN','Australia':'AUSTRALIA','China':'CHINA'};
+const COUNTRIES=['Your coins',...Object.keys(ARC)];
+const presetCoin=id=>{const p=PRESETS.find(x=>x[0]===id);return p&&{id:p[0],country:p[1],name:p[2],mm:p[3],metal:p[4],label:p[5],shape:p[6]||'round',hole:p[7]||'',holeMm:p[8]||0,pad:.9}};
+function loadCustoms(){let a=store.get('coins',[]);if(!Array.isArray(a))a=[];a=a.map(c=>c.id==='ike'&&c.front==='*'?{...c,front:COIN}:c);
+  if(!a.some(c=>c.id==='ike'))a.unshift({id:'ike',name:'Eisenhower dollar',mm:38.1,shape:'round',hole:'',holeMm:0,pad:1,front:COIN,back:null});return a}
+let customs=loadCustoms();
+function saveCustoms(){try{localStorage.setItem('cip_coins',JSON.stringify(customs.map(c=>c.front===COIN?{...c,front:'*'}:c)));return true}
+  catch(e){toast('Not enough storage on this phone. Delete a coin and try again.');return false}}
+const curCoin=()=>customs.find(c=>c.id===S.coin)||presetCoin(S.coin)||customs[0];
+const coinR=()=>curCoin().mm*S.pxmm/2;
+
+function coinPath(cn,R){const p=new Path2D(),sh=cn.shape||'round';
+  if(sh==='reu7'){const n=7,Rv=R/Math.cos(Math.PI/(2*n)),w=2*R,v=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;v.push([Math.cos(a)*Rv,Math.sin(a)*Rv])}
+    p.moveTo(v[0][0],v[0][1]);for(let i=0;i<n;i++){const A=v[i],B=v[(i+1)%n],O=v[(i+4)%n],a1=Math.atan2(A[1]-O[1],A[0]-O[0]),a2=Math.atan2(B[1]-O[1],B[0]-O[0]);
+      let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;p.arc(O[0],O[1],w,a1,a1+d,d<0)}p.closePath()}
+  else if(sh==='p11'||sh==='p12'){const n=sh==='p11'?11:12;for(let i=0;i<n;i++){const a=-Math.PI/2+(i+(n%2?0:.5))*2*Math.PI/n;i?p.lineTo(Math.cos(a)*R,Math.sin(a)*R):p.moveTo(Math.cos(a)*R,Math.sin(a)*R)}p.closePath()}
+  else p.arc(0,0,R,0,Math.PI*2);
+  if(cn.hole&&cn.holeMm){const h=cn.holeMm/cn.mm*R;if(cn.hole==='square')p.rect(-h/2,-h/2,h,h);else{p.moveTo(h/2,0);p.arc(0,0,h/2,0,Math.PI*2)}}
+  return p}
+
+const METAL={s:['#f4f5f7','#bcc1c8','#757b84'],c:['#f6c29a','#bb6d3e','#6e3518'],g:['#fdeeb0','#d3ab48','#86651a']};
+function genFace(cn,side){
+  const N=520,o=document.createElement('canvas');o.width=o.height=N;const c=o.getContext('2d'),r=N/2*.9;c.translate(N/2,N/2);
+  const p=coinPath(cn,r);c.save();c.clip(p,'evenodd');
+  const fill=(m,rad)=>{const t=METAL[m],g=c.createRadialGradient(-rad*.35,-rad*.45,rad*.05,0,0,rad*1.05);g.addColorStop(0,t[0]);g.addColorStop(.55,t[1]);g.addColorStop(1,t[2]);return g};
+  const bi=cn.metal.length===2,outer=bi?cn.metal[0]:cn.metal,inner=bi?cn.metal[1]:cn.metal,base=METAL[inner];
+  c.fillStyle=fill(outer,r*1.05);c.fillRect(-N/2,-N/2,N,N);
+  if(bi){c.beginPath();c.arc(0,0,r*.68,0,Math.PI*2);c.fillStyle=fill(inner,r*.7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.35)';c.stroke()}
+  for(let i=0;i<1800;i++){c.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*.06})`;c.fillRect((Math.random()-.5)*N,(Math.random()-.5)*N,2,2)}
+  c.lineWidth=r*.07;c.strokeStyle='rgba(255,255,255,.35)';c.stroke(p);c.lineWidth=r*.025;c.strokeStyle='rgba(0,0,0,.28)';
+  c.save();c.scale(.9,.9);c.stroke(coinPath({...cn,hole:''},r));c.restore();
+  for(let i=0;i<72;i++){const a=i/72*Math.PI*2;c.beginPath();c.arc(Math.cos(a)*r*.86,Math.sin(a)*r*.86,r*.012,0,Math.PI*2);c.fillStyle='rgba(0,0,0,.18)';c.fill()}
+  const emb=(draw)=>{c.fillStyle='rgba(255,255,255,.55)';c.save();c.translate(-1.5,-1.5);draw();c.restore();c.fillStyle='rgba(0,0,0,.45)';c.save();c.translate(1.8,1.8);draw();c.restore();c.fillStyle=base[2];draw()};
+  const arc=(t,rad,top,size)=>{c.font=`700 ${size}px Cinzel, Georgia, serif`;c.textAlign='center';c.textBaseline='middle';
+    const ws=[...t].map(ch=>c.measureText(ch).width+size*.08),tot=ws.reduce((x,y)=>x+y,0)/rad;let a=top?-tot/2:tot/2;
+    [...t].forEach((ch,i)=>{const d=ws[i]/2/rad;a+=top?d:-d;c.save();c.rotate(a);c.fillText(ch,0,top?-rad:rad);c.restore();a+=top?d:-d})};
+  const holed=cn.hole&&cn.holeMm,country=ARC[cn.country]||'';
+  if(side==='front'){
+    emb(()=>arc(country,r*.72,true,r*.13));emb(()=>arc('2026',r*.72,false,r*.12));
+    if(!holed)emb(()=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.12:r*.3;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fill()});
+  }else{
+    const L=cn.label||'',fs=r*(L.length<=2?.62:L.length===3?.48:.38);
+    emb(()=>{c.font=`700 ${fs}px Cinzel, Georgia, serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(L,0,holed?r*.42:fs*.06)});
+    emb(()=>arc(country,r*.72,false,r*.11));
+  }
+  c.restore();
+  if(holed){c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.4)';const h=cn.holeMm/cn.mm*r;c.beginPath();cn.hole==='square'?c.rect(-h/2,-h/2,h,h):c.arc(0,0,h/2,0,Math.PI*2);c.stroke()}
+  return o}
+const imgCache={};
+function sideImg(cn,side){const key=cn.id+':'+side+':'+(cn.v||0);if(imgCache[key])return imgCache[key];let im;
+  if(cn.front){im=new Image();im.src=side==='back'&&cn.back?cn.back:cn.front}else im=genFace(cn,side);return imgCache[key]=im}
+
+let countrySel=null;
+function coinUI(){
+  const cn=curCoin(),isC=customs.some(c=>c.id===cn.id);if(!countrySel)countrySel=isC?'Your coins':cn.country;
+  const sel=$('country');if(!sel.options.length)sel.innerHTML=COUNTRIES.map(x=>`<option>${x}</option>`).join('');sel.value=countrySel;
+  const list=countrySel==='Your coins'?customs.map(c=>[c.id,c.name]):PRESETS.filter(p=>p[1]===countrySel).map(p=>[p[0],p[2]]);
+  const box=$('coins');box.innerHTML='';
+  for(const[id,nm]of list){const bt=document.createElement('button');bt.textContent=nm;bt.className=id===cn.id?'on':'';bt.onclick=()=>{S.coin=id;b.flip=b.flipT=0;sync()};box.appendChild(bt)}
+  $('coinO').textContent=cn.name+' · '+cn.mm+' mm';
+  $('editCoin').style.display=isC?'':'none';$('delCoin').style.display=isC&&cn.id!=='ike'?'':'none';
+  $('pxmm').value=S.pxmm;$('pxmmO').textContent=Math.round(cn.mm*S.pxmm)+' px';
+}
+$('country').onchange=e=>{countrySel=e.target.value;coinUI()};
+$('addCoin').onclick=()=>openEditor(null);
+$('editCoin').onclick=()=>openEditor(curCoin());
+$('delCoin').onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.arm){bt.dataset.arm=1;bt.textContent='Tap again to delete';setTimeout(()=>{delete bt.dataset.arm;bt.textContent='Delete'},3000);return}
+  customs=customs.filter(c=>c.id!==S.coin);S.coin='ike';saveCustoms();delete bt.dataset.arm;bt.textContent='Delete';sync()};
+
+/* ================= coin editor ================= */
+const edc=$('edc'),ex=edc.getContext('2d'),ed={c:null,side:'front',src:{front:null,back:null}};
+$('edPreset').innerHTML='<option value="">Choose…</option>'+Object.keys(ARC).map(k=>`<optgroup label="${k}">`+PRESETS.filter(p=>p[1]===k).map(p=>`<option value="${p[0]}">${p[2]} (${p[3]} mm)</option>`).join('')+'</optgroup>').join('');
+function loadSrc(url,zoom){return new Promise(res=>{const im=new Image();im.onload=()=>res({img:im,x:0,y:0,zoom,rot:0});im.onerror=()=>res(null);im.src=url})}
+async function openEditor(coin){
+  ed.c=coin?{...coin}:{id:null,name:'',mm:24.26,shape:'round',hole:'',holeMm:0,pad:.9};ed.side='front';ed.src={front:null,back:null};
+  $('edTitle').textContent=coin?'Edit coin':'Add a coin';$('edPreset').value='';
+  if(coin){for(const sd of['front','back'])if(coin[sd])ed.src[sd]=await loadSrc(coin[sd],(coin.pad||.9)/.9)}
+  $('editor').classList.add('on');edSync()}
+function edSync(){
+  const mark=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(v)));
+  mark('edSide',ed.side);mark('edShape',ed.c.shape);mark('edHole',ed.c.hole);
+  $('edName').value=ed.c.name;$('edMm').value=ed.c.mm;const s=ed.src[ed.side];
+  $('edZoom').value=s?s.zoom:1;$('edRot').value=s?s.rot:0;$('edEmpty').style.display=s?'none':'';edDraw()}
+function edDraw(){const P=edc.clientWidth||300;edc.width=edc.height=P*DPR;ex.setTransform(DPR,0,0,DPR,0,0);ex.fillStyle='#000';ex.fillRect(0,0,P,P);
+  const s=ed.src[ed.side];if(s)edImg(ex,s,P);
+  ex.save();ex.translate(P/2,P/2);const cp=coinPath(ed.c,P*.45),m=new Path2D();m.rect(-P/2,-P/2,P,P);m.addPath(cp);
+  ex.fillStyle='rgba(0,0,0,.62)';ex.fill(m,'evenodd');ex.setLineDash([6,5]);ex.lineWidth=2;ex.strokeStyle='#e8c66a';ex.stroke(cp);ex.restore()}
+function edImg(c,s,P){const iw=s.img.naturalWidth,ih=s.img.naturalHeight,k=P/Math.min(iw,ih)*s.zoom;
+  c.save();c.translate(P/2+s.x,P/2+s.y);c.rotate(s.rot*Math.PI/180);c.drawImage(s.img,-iw*k/2,-ih*k/2,iw*k,ih*k);c.restore()}
+function edExport(sd){const s=ed.src[sd];if(!s)return null;const P=edc.clientWidth||300,O=520,o=document.createElement('canvas');o.width=o.height=O;
+  const c=o.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,O,O);const k=(O/2*.9)/(P*.45);c.translate(O/2,O/2);c.scale(k,k);c.translate(-P/2,-P/2);edImg(c,s,P);
+  return o.toDataURL('image/jpeg',.85)}
+document.querySelectorAll('#edSide button').forEach(x=>x.onclick=()=>{ed.side=x.dataset.v;edSync()});
+document.querySelectorAll('#edShape button').forEach(x=>x.onclick=()=>{ed.c.shape=x.dataset.v;edSync()});
+document.querySelectorAll('#edHole button').forEach(x=>x.onclick=()=>{ed.c.hole=x.dataset.v;ed.c.holeMm=x.dataset.v==='square'?7:x.dataset.v?5:0;edSync()});
+$('edFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const s=await loadSrc(url,1);
+  if(!s){toast('That photo could not be opened.');return}ed.src[ed.side]=s;e.target.value='';edSync()};
+$('edZoom').oninput=e=>{const s=ed.src[ed.side];if(s){s.zoom=+e.target.value;edDraw()}};
+$('edRot').oninput=e=>{const s=ed.src[ed.side];if(s){s.rot=+e.target.value;edDraw()}};
+$('edName').oninput=e=>{ed.c.name=e.target.value};
+$('edMm').oninput=e=>{const v=+e.target.value;if(v>=10&&v<=80)ed.c.mm=v;edDraw()};
+$('edPreset').onchange=e=>{const p=presetCoin(e.target.value);if(!p)return;Object.assign(ed.c,{mm:p.mm,shape:p.shape,hole:p.hole,holeMm:p.holeMm});
+  if(!ed.c.name)ed.c.name=p.name+(p.country==='United States'?'':' ('+p.country+')');edSync()};
+const ptrs=new Map();let pinch=0;
+edc.addEventListener('pointerdown',e=>{edc.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});pinch=0});
+edc.addEventListener('pointermove',e=>{const s=ed.src[ed.side],q=ptrs.get(e.pointerId);if(!s||!q)return;
+  if(ptrs.size===1){s.x+=e.clientX-q.x;s.y+=e.clientY-q.y}
+  q.x=e.clientX;q.y=e.clientY;
+  if(ptrs.size===2){const[a,c]=[...ptrs.values()],d=Math.hypot(a.x-c.x,a.y-c.y);if(pinch)s.zoom=Math.max(.3,Math.min(5,s.zoom*d/pinch));pinch=d;$('edZoom').value=s.zoom}
+  edDraw()});
+const pend=e=>{ptrs.delete(e.pointerId);pinch=0};edc.addEventListener('pointerup',pend);edc.addEventListener('pointercancel',pend);
+$('edCancel').onclick=()=>$('editor').classList.remove('on');
+$('edSave').onclick=()=>{
+  if(!ed.src.front){toast('Add a heads photo first.');ed.side='front';edSync();return}
+  const prev=ed.c.id&&customs.find(c=>c.id===ed.c.id);
+  const cn={...ed.c,id:ed.c.id||'c'+Date.now(),name:ed.c.name.trim()||'My coin',pad:.9,front:edExport('front'),back:edExport('back'),v:Date.now()};
+  const list=prev?customs.map(c=>c.id===cn.id?cn:c):[...customs,cn],old=customs;customs=list;
+  if(!saveCustoms()){customs=old;return}
+  S.coin=cn.id;countrySel='Your coins';b.flip=b.flipT=0;save();$('editor').classList.remove('on');sync();toast('Coin saved.')};
 
 /* ================= settings ================= */
 const sheet=$('sheet');
@@ -425,17 +616,17 @@ function sync(){
   document.querySelectorAll('[data-m]').forEach(el=>el.style.display=el.dataset.m.split(' ').includes(S.mode)?'':'none');
   const mark=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(v)));
   mark('mode',S.mode);mark('ranks',S.rank);mark('suits',S.suit);mark('fd',S.fd);mark('lab',S.lab);mark('force',S.force);mark('holes',S.holes);mark('assist',S.assist);mark('glow',S.glow);mark('bg',S.bg);
-  $('size').value=S.size;$('sizeO').textContent=S.size+' px';$('cw').value=S.cw;$('cwO').textContent=S.cw+' px';
+  coinUI();$('cw').value=S.cw;$('cwO').textContent=S.cw+' px';
   $('cardO').textContent=S.rank+({S:'♠',H:'♥',D:'♦',C:'♣'}[S.suit])+'︎';$('forceO').textContent=S.force;
   $('sens').value=S.sens;$('sensO').textContent=Math.round(S.sens*100)+'%';
   $('grip').value=S.grip;$('gripO').textContent=Math.round(Math.asin(Math.min(1,S.grip))*180/Math.PI)+'°';
   $('snd').classList.toggle('on',S.sound);$('vib').classList.toggle('on',S.vib);$('toggle').textContent=b.on?'Remove':'Load';setRoll()}
 function openSheet(){forceGrid();sync();sheet.classList.add('on')}
 seg('mode','mode',0,()=>{b.on=false;b.sunk=null;board=null});
-seg('ranks','rank');seg('suits','suit');seg('fd','fd',1);seg('lab','lab',0,()=>{forceGrid();board=null;if(b.on)hide()});
-seg('holes','holes',1,()=>{board=null;if(b.on)hide()});seg('assist','assist',1);seg('glow','glow',1);seg('bg','bg');
+seg('ranks','rank');seg('suits','suit');seg('fd','fd',1);seg('lab','lab',0,()=>{if(S.lab==='nums'&&S.holes===13)S.holes=6;forceGrid();board=null;if(b.on)hide()});
+seg('holes','holes',1,()=>{if(S.holes===13&&S.lab!=='cards'){S.lab='cards';forceGrid()}board=null;if(b.on)hide()});seg('assist','assist',1);seg('glow','glow',1);seg('bg','bg');
 const preview=()=>{if(!b.on){b.on=true;b.x=W/2;b.y=H*.3;b.vx=b.vy=0;b.pop=0;b.flip=b.flipT=0;b.sunk=null}};
-$('size').oninput=e=>{S.size=+e.target.value;preview();sync()};
+$('pxmm').oninput=e=>{S.pxmm=+e.target.value;preview();sync()};
 $('cw').oninput=e=>{S.cw=+e.target.value;preview();b.a=0;b.flipT=0;sync()};
 $('sens').oninput=e=>{S.sens=+e.target.value;sync()};$('grip').oninput=e=>{S.grip=+e.target.value;sync()};
 $('snd').onclick=()=>{S.sound=!S.sound;sync()};$('vib').onclick=()=>{S.vib=!S.vib;sync()};
@@ -444,7 +635,7 @@ $('toggle').onclick=()=>{if(b.on)hide();else show(W/2,H/2);sync()};
 $('newb').onclick=()=>{board=null;if(b.on){b.on=false;b.sunk=null}buildBoard();sync();toast('New board. Tap to drop the marble.')};
 $('close').onclick=()=>{sheet.classList.remove('on');save()};
 resize();forceGrid();sync();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in faceCache)delete faceCache[k];if(S.mode==='maze'&&!b.on)board=null});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in faceCache)delete faceCache[k];for(const k in imgCache)delete imgCache[k];if(S.mode==='maze'&&!b.on)board=null});
 requestAnimationFrame(step);
 }
 </script>
